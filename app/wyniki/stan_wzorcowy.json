@@ -1,0 +1,49 @@
+{
+  "database_date": "2026-11-21 00:00:00",
+  "tables": {
+    "DOSTAWCA": {
+      "rows": 271,
+      "max_id": 271,
+      "sum_id": 36856,
+      "id_checksum": 576825476372
+    },
+    "LEK": {
+      "rows": 8000,
+      "max_id": 8000,
+      "sum_id": 32004000,
+      "id_checksum": 17199543135012
+    },
+    "POZYCJASPRZEDAZY": {
+      "rows": 1000000,
+      "max_id": 1000000,
+      "sum_id": 500000500000,
+      "id_checksum": 2147065108224221
+    },
+    "POZYCJAZAMOWIENIA": {
+      "rows": 175000,
+      "max_id": 175000,
+      "sum_id": 15312587500,
+      "id_checksum": 376306347807672
+    },
+    "PRODUCENT": {
+      "rows": 709,
+      "max_id": 709,
+      "sum_id": 251695,
+      "id_checksum": 1532145490127
+    },
+    "SPRZEDAZ": {
+      "rows": 500000,
+      "max_id": 500000,
+      "sum_id": 125000250000,
+      "id_checksum": 1074971568529309
+    },
+    "ZAMOWIENIE": {
+      "rows": 20000,
+      "max_id": 20000,
+      "sum_id": 200010000,
+      "id_checksum": 43056205284139
+    }
+  },
+  "optimizer_statistics": 0,
+  "plan_directives": 4
+}

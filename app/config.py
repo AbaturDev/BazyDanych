@@ -12,6 +12,8 @@ class Config:
         self.container_name = "apteka-db"
         self.workload_folder = os.path.join("db", "scripts", "workload")
         self.results_file = os.path.join("app", "wyniki", "pomiary.csv")
+        self.reference_state_file = os.path.join("app", "wyniki", "stan_wzorcowy.json")
+        self.report_file = os.path.join("app", "wyniki", "raport.md")
 
     def read_env_file(self):
         values = {}

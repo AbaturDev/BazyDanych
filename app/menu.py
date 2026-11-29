@@ -8,14 +8,15 @@ class Menu:
         print("==============================")
         print(" 1. Run one transaction")
         print(" 2. Run whole workload (T1-T6)")
+        print(" 3. Collect execution plans (T1-T6)")
         print(" 0. Exit")
 
     def ask_option(self):
         while True:
             answer = input("Choose option: ").strip()
-            if answer in ["0", "1", "2"]:
+            if answer in ["0", "1", "2", "3"]:
                 return answer
-            print("Unknown option, type 0, 1 or 2.")
+            print("Unknown option, type 0, 1, 2 or 3.")
 
     def ask_transaction(self):
         print()

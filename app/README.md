@@ -35,18 +35,48 @@ Budujemy ją małymi krokami. Po każdym kroku aplikacja się uruchamia, a krok 
 
 ### Osoba B
 
-- [ ] **Krok 5. Kontrola stanu bazy przed przebiegiem.**
+- [x] **Krok 5. Kontrola stanu bazy przed przebiegiem.**
   Odtwarzanie bazy robi już krok 4. B sprawdza, czy po odtworzeniu stan jest taki sam jak wzorcowy: liczba wierszy, `MAX(ID)` i suma kontrolna każdej tabeli, `SYSDATE` = 2026-11-21, brak statystyk optymalizatora i dyrektyw planu. Wzorzec zapisany raz do pliku (np. `app/wyniki/stan_wzorcowy.json`). Jeśli stan się nie zgadza, `raise Exception(...)` i pomiar się nie wykona.
   Miejsce w kodzie: TODO w `database_preparation.py` (między odtworzeniem bazy a flush).
   Plik: `state_checker.py`.
-- [ ] **Krok 6. Blokada statystyk.**
+- [x] **Krok 6. Blokada statystyk.**
   Nowa baza nie ma statystyk ani dyrektyw planu, więc plany są takie same w każdym przebiegu. Ryzyko: nocne zadanie Oracle (dni robocze od 22:00) może zebrać statystyki w trakcie długiej serii. Zabezpieczenie: `DBMS_STATS.LOCK_SCHEMA_STATS('APTEKA')` po odtworzeniu bazy albo nie mierzyć wieczorem. Kontrola z kroku 5 i tak wykryje zmianę.
-- [ ] **Krok 7. Plany wykonania.**
+- [x] **Krok 7. Plany wykonania.**
   Identyfikator planu (`plan_hash_value` z `V$SQL`) zapisywany przy każdym pomiarze. Uruchamianie `db/scripts/plany/zbierz_plany.sql` z menu.
   Plik: `plan_collector.py`.
-- [ ] **Krok 8. Statystyki i tabela do raportu.**
+- [x] **Krok 8. Statystyki i tabela do raportu.**
   Wczytanie `app/wyniki/pomiary.csv` dla wybranej serii. Dla każdej transakcji i całego obciążenia: liczba uruchomień, min, max, średnia. Wynik w `app/wyniki/raport.md`.
   Plik: `statistics_report.py`.
+
+#### Konfiguracja kontroli stanu (jednorazowo)
+
+Po utworzeniu świeżej bazy i jej pełnej inicjalizacji zapisz stan referencyjny:
+
+```bash
+docker compose down -v
+docker compose up -d
+# poczekaj w logach na DATABASE IS READY TO USE!
+.venv/bin/python -m app.state_checker --record
+```
+
+Plik `app/wyniki/stan_wzorcowy.json` należy zachować wraz z projektem. Pomiar
+przerwie się, jeśli snapshot tabel, data, statystyki lub dyrektywy różnią się od
+wzorca. Kontrola wymaga braku statystyk optymalizatora; liczbę dyrektyw
+porównuje ze wzorcem, ponieważ Oracle może utworzyć własne dyrektywy także na
+świeżej bazie. Każde przygotowanie odtwarza bazę, sprawdza stan, blokuje
+statystyki schematu APTEKA, a następnie czyści bufory. W menu opcja 3 zapisuje plany.
+Raport dla najnowszej serii można wygenerować poleceniem:
+
+```bash
+.venv/bin/python -m app.statistics_report
+```
+
+Można też podać identyfikator serii jako argument, aby wygenerować raport dla
+konkretnego uruchomienia.
+
+Raport powstaje w `app/wyniki/raport.md`. Samo dodanie kodu nie tworzy jeszcze
+plików wzorcowych ani raportu z pomiarów; raport należy wygenerować po zebraniu
+serii na docelowym komputerze.
 
 ### Razem
 
@@ -65,7 +95,7 @@ Separator `;`. Jeden wiersz to jedna instrukcja w jednym przebiegu (T4 ma 3 wier
 | `instrukcja` | `T4.2` | | A |
 | `czas_ms` | `1617.0` | wykonanie + pobranie wszystkich wierszy | A |
 | `wiersze` | `26` | zwrócone (SELECT) lub zmienione (INSERT/UPDATE/DELETE) | A |
-| `plan_hash` | `3895532130` | identyfikator planu z `V$SQL` | B (krok 7, do tego czasu puste) |
+| `plan_hash` | `3895532130` | identyfikator planu z `V$SQL` | B |
 
 Przykład:
 
@@ -114,7 +144,7 @@ Uruchomienie:
 - **Sam flush nie wystarczał.** T5 trzy razy z flush, bez odtwarzania bazy: 1668, 1178, 1242 ms. Pierwszy przebieg był wolniejszy od kolejnych. Prowadzący uznaje za rzeczywisty tylko pierwszy pomiar, dlatego każdy przebieg zaczyna się od nowej bazy (krok 4).
 - **Z odtwarzaniem bazy przed każdym przebiegiem czasy są równe.** T5 dwa razy: 1534 i 1485 ms (różnica 3%), za każdym razem 797 wierszy.
 - **Do flush i `V$SQL` potrzebny jest SYSTEM** (`ORACLE_PASSWORD` z `.env`). Transakcje wykonuje użytkownik APTEKA.
-- **Nowa baza nie ma statystyk optymalizatora**, a nocne zadanie Oracle może je zebrać i zmienić plany. Dlatego jest (opcjonalny) krok 6.
+- **Nowa baza nie ma statystyk optymalizatora**, a nocne zadanie Oracle może je zebrać i zmienić plany. Aplikacja blokuje statystyki po kontroli stanu.
 - **Baza ma stałą datę: `SYSDATE` = 2026-11-21 00:00:00** (parametr `FIXED_DATE`, skrypt `db/init/03_fixed_date.sql`). T1 i T3–T6 liczą okna dat od `SYSDATE`. Bez stałej daty każdego dnia zmieniały się wyniki i czasy, np. T5 zmieniał 750 wierszy 27.11 i 749 wierszy 28.11. Ze stałą datą T5 zawsze zmienia 797 wierszy. 21.11 to dzień zebrania planów z fazy 5.
   - Nowa baza (`docker compose down -v` i `up -d`): skrypt wykona się sam.
   - Aplikacja odtwarza bazę przed każdym przebiegiem, więc data jest zawsze ustawiona.

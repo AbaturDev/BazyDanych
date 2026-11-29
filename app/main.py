@@ -4,6 +4,7 @@ from app.database_preparation import DatabasePreparation
 from app.menu import Menu
 from app.results_writer import ResultsWriter
 from app.transaction_loader import TRANSACTIONS, TransactionLoader
+from app.plan_collector import PlanCollector
 
 
 def main():
@@ -29,6 +30,9 @@ def main():
         if option == "2":
             repetitions = menu.ask_repetitions()
             benchmark.run(list(TRANSACTIONS), repetitions)
+
+        if option == "3":
+            PlanCollector(config).collect_workload_plans()
 
 
 try:

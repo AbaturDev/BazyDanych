@@ -27,5 +27,5 @@ class ResultsWriter:
                     result.statement.name,
                     round(result.elapsed_ms, 1),
                     result.rows,
-                    "",   # plan_hash - filled by person B in step 8
+                    result.plan_hash if result.plan_hash is not None else "",
                 ])

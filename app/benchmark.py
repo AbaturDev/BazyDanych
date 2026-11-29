@@ -3,6 +3,7 @@ from datetime import datetime
 import oracledb
 
 from app.transaction_runner import TransactionRunner
+from app.plan_collector import PlanCollector
 
 
 class Benchmark:
@@ -39,7 +40,7 @@ class Benchmark:
                                       password=self.config.app_password,
                                       dsn=self.config.dsn)
         try:
-            runner = TransactionRunner(connection)
+            runner = TransactionRunner(connection, PlanCollector(self.config))
             total_ms = 0
             for transaction in transactions:
                 print(transaction)
