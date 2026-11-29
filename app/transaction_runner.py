@@ -33,9 +33,12 @@ class TransactionRunner:
                 print(f"  {statement.name:<12} {elapsed_ms:10.1f} ms   (not counted)")
                 continue
 
-            plan_hash = self.plan_collector.plan_hash(statement.sql) if self.plan_collector else None
+            plan_hash = None
+            if self.plan_collector is not None:
+                plan_hash = self.plan_collector.collect(statement)
+
             results.append(StatementResult(statement, elapsed_ms, rows, plan_hash))
-            print(f"  {statement.name:<12} {elapsed_ms:10.1f} ms   rows: {rows}")
+            print(f"  {statement.name:<12} {elapsed_ms:10.1f} ms   rows: {rows}   plan: {plan_hash}")
 
         cursor.close()
         return results

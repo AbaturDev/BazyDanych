@@ -1,4 +1,3 @@
-"""Capture and verify the freshly initialized APTEKA schema."""
 import argparse
 import json
 import os
@@ -38,10 +37,7 @@ class StateChecker:
             database_date = cursor.fetchone()[0]
             cursor.execute("SELECT COUNT(*) FROM dba_tab_statistics WHERE owner='APTEKA' AND (stale_stats='YES' OR num_rows IS NOT NULL)")
             stats = cursor.fetchone()[0]
-            # DBA_SQL_PLAN_DIRECTIVES in Oracle 23ai has no OWNER column.
-            # The connection is already scoped to FREEPDB1, so count directives
-            # visible in this database as a whole.
-            cursor.execute("SELECT COUNT(*) FROM dba_sql_plan_directives")
+            cursor.execute("SELECT COUNT(DISTINCT directive_id) FROM dba_sql_plan_dir_objects WHERE owner='APTEKA'")
             directives = cursor.fetchone()[0]
             return {"database_date": database_date, "tables": tables,
                     "optimizer_statistics": stats, "plan_directives": directives}

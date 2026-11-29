@@ -14,6 +14,7 @@ class Config:
         self.results_file = os.path.join("app", "wyniki", "pomiary.csv")
         self.reference_state_file = os.path.join("app", "wyniki", "stan_wzorcowy.json")
         self.report_file = os.path.join("app", "wyniki", "raport.md")
+        self.plans_folder = os.path.join("app", "wyniki", "plany")
 
     def read_env_file(self):
         values = {}

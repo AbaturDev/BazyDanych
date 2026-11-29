@@ -42,8 +42,10 @@ Budujemy ją małymi krokami. Po każdym kroku aplikacja się uruchamia, a krok 
 - [x] **Krok 6. Blokada statystyk.**
   Nowa baza nie ma statystyk ani dyrektyw planu, więc plany są takie same w każdym przebiegu. Ryzyko: nocne zadanie Oracle (dni robocze od 22:00) może zebrać statystyki w trakcie długiej serii. Zabezpieczenie: `DBMS_STATS.LOCK_SCHEMA_STATS('APTEKA')` po odtworzeniu bazy albo nie mierzyć wieczorem. Kontrola z kroku 5 i tak wykryje zmianę.
 - [x] **Krok 7. Plany wykonania.**
-  Identyfikator planu (`plan_hash_value` z `V$SQL`) zapisywany przy każdym pomiarze. Uruchamianie `db/scripts/plany/zbierz_plany.sql` z menu.
-  Plik: `plan_collector.py`.
+  Tak jak w `zbierz_plany.sql`: zapytanie, pomiar czasu, od razu plan tego samego kursora, dopiero potem następne zapytanie. Kursor jest szukany po `SQL_ID` liczonym przez Oracle z pełnego tekstu zapytania (`DBMS_SQL_TRANSLATOR.SQL_ID`), a nie po fragmencie tekstu. Pobieranie planu nie wlicza się do czasu.
+  Wynik: `plan_hash` w `pomiary.csv` i pełne plany (`DBMS_XPLAN.DISPLAY_CURSOR`, `TYPICAL +OUTLINE`) w `app/wyniki/plany/<seria>.txt`.
+  Opcja 3 w menu: odtworzenie bazy (`prepare()`) i `db/scripts/plany/zbierz_plany.sql` z rzeczywistymi liczbami wierszy (A-Rows). Ten skrypt włącza `STATISTICS_LEVEL = ALL`, który spowalnia zapytania, dlatego jest osobną opcją i jego czasy nie są pomiarami.
+  Pliki: `plan_collector.py`, `detailed_plans.py`.
 - [x] **Krok 8. Statystyki i tabela do raportu.**
   Wczytanie `app/wyniki/pomiary.csv` dla wybranej serii. Dla każdej transakcji i całego obciążenia: liczba uruchomień, min, max, średnia. Wynik w `app/wyniki/raport.md`.
   Plik: `statistics_report.py`.
@@ -62,8 +64,9 @@ docker compose up -d
 Plik `app/wyniki/stan_wzorcowy.json` należy zachować wraz z projektem. Pomiar
 przerwie się, jeśli snapshot tabel, data, statystyki lub dyrektywy różnią się od
 wzorca. Kontrola wymaga braku statystyk optymalizatora; liczbę dyrektyw
-porównuje ze wzorcem, ponieważ Oracle może utworzyć własne dyrektywy także na
-świeżej bazie. Każde przygotowanie odtwarza bazę, sprawdza stan, blokuje
+porównuje ze wzorcem. Liczone są tylko dyrektywy na tabelach APTEKA, bo Oracle
+tworzy przy starcie zmienną liczbę dyrektyw na własnych obiektach (4 albo 5 na
+identycznej bazie), przez co kontrola losowo przerywała pomiar. Każde przygotowanie odtwarza bazę, sprawdza stan, blokuje
 statystyki schematu APTEKA, a następnie czyści bufory. W menu opcja 3 zapisuje plany.
 Raport dla najnowszej serii można wygenerować poleceniem:
 

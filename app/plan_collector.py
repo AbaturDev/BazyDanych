@@ -1,35 +1,62 @@
-"""Read plan hashes from the cursor Oracle just executed."""
-import subprocess
+import os
 
 import oracledb
 
 
 class PlanCollector:
-    def __init__(self, config):
+    def __init__(self, config, series, run_number):
         self.config = config
+        self.run_number = run_number
+        os.makedirs(config.plans_folder, exist_ok=True)
+        # One file per series, plans of all runs are appended to it
+        self.plans_file = os.path.join(config.plans_folder, series + ".txt")
 
-    def plan_hash(self, sql):
-        # Match a stable leading token sequence inside SQL_FULLTEXT. SQL text in
-        # V$SQL can preserve line breaks differently from the source file.
-        prefix = " ".join(sql.split()[:3])
-        connection = oracledb.connect(user="system", password=self.config.admin_password,
+    def collect(self, statement):
+        connection = oracledb.connect(user="system",
+                                      password=self.config.admin_password,
                                       dsn=self.config.dsn)
         try:
             cursor = connection.cursor()
-            cursor.execute("""SELECT plan_hash_value FROM v$sql
-                             WHERE parsing_schema_name='APTEKA'
-                             AND DBMS_LOB.INSTR(sql_fulltext, :p) > 0
-                             ORDER BY last_active_time DESC FETCH FIRST 1 ROW ONLY""",
-                           p=prefix)
+
+            sql_id = self.find_sql_id(cursor, statement.sql)
+
+            cursor.execute("""SELECT child_number, plan_hash_value
+                              FROM   v$sql
+                              WHERE  sql_id = :sql_id
+                              ORDER  BY last_active_time DESC
+                              FETCH  FIRST 1 ROW ONLY""", sql_id=sql_id)
             row = cursor.fetchone()
-            return row[0] if row else None
+            if row is None:
+                print(f"  {statement.name}: cursor {sql_id} not found in V$SQL")
+                return None
+            child_number = row[0]
+            plan_hash = row[1]
+
+            cursor.execute("""SELECT plan_table_output
+                              FROM TABLE(DBMS_XPLAN.DISPLAY_CURSOR(:sql_id, :child, 'TYPICAL +OUTLINE'))""",
+                           sql_id=sql_id, child=child_number)
+            plan_lines = []
+            for row in cursor.fetchall():
+                plan_lines.append(row[0] or "")
+
+            self.append_plan(statement.name, sql_id, child_number, plan_hash, plan_lines)
+            cursor.close()
+            return plan_hash
         finally:
             connection.close()
 
-    def collect_workload_plans(self):
-        command = ["docker", "exec", self.config.container_name, "bash", "-lc",
-                   'sqlplus -L -s "system/$ORACLE_PASSWORD@localhost/FREEPDB1" @/scripts/plany/zbierz_plany.sql']
-        result = subprocess.run(command, capture_output=True, text=True)
-        if result.returncode:
-            raise RuntimeError(f"Plan collection failed:\n{result.stdout}\n{result.stderr}")
-        print("Plans saved to db/scripts/plany/wyniki/plany.txt")
+    def find_sql_id(self, cursor, sql_text):
+        sql_id = cursor.var(str)
+        cursor.execute("BEGIN :sql_id := DBMS_SQL_TRANSLATOR.SQL_ID(:sql_text); END;",
+                       sql_id=sql_id, sql_text=sql_text)
+        return sql_id.getvalue()
+
+    def append_plan(self, statement_name, sql_id, child_number, plan_hash, plan_lines):
+        with open(self.plans_file, "a", encoding="utf-8") as file:
+            file.write("#" * 70 + "\n")
+            file.write(f"{statement_name} - run {self.run_number} - sql_id {sql_id}, "
+                       f"child {child_number}, plan_hash {plan_hash}\n")
+            file.write("#" * 70 + "\n")
+            for line in plan_lines:
+                file.write(line + "\n")
+            file.write("\n")

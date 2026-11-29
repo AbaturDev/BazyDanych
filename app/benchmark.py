@@ -40,7 +40,8 @@ class Benchmark:
                                       password=self.config.app_password,
                                       dsn=self.config.dsn)
         try:
-            runner = TransactionRunner(connection, PlanCollector(self.config))
+            plan_collector = PlanCollector(self.config, series, run_number)
+            runner = TransactionRunner(connection, plan_collector)
             total_ms = 0
             for transaction in transactions:
                 print(transaction)
