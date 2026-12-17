@@ -168,6 +168,12 @@ W `prepare()` indeksy powstają po kontroli stanu, a przed blokadą statystyk i 
 
 Opcja 3 zapisuje szczegółowe plany do `db/scripts/plany/wyniki/plany_<zestaw>.txt`.
 
+### Próbkowanie dynamiczne: poziom 7
+
+Po utworzeniu indeksów `prepare()` ustawia `ALTER SYSTEM SET optimizer_dynamic_sampling = 7` (wartość w `Config.optimizer_dynamic_sampling`) i sprawdza ją w `v$parameter`. Przy innej wartości przerywa pomiar. Ustawienie dotyczy wszystkich zestawów, także `bez`, więc różnice czasów wynikają tylko z indeksów.
+
+Powód: tabele nie mają statystyk, a domyślny poziom 2 próbkuje tylko 64 bloki. W T4.2 próbka nie trafia w 21 zamówień wstawionych przez T4.1 (szacunek 1 zamiast 21). Przy indeksie na `PozycjaZamowienia(LekID…)` optymalizator wybiera wtedy wpychanie predykatu do widoku `ostatnia_dostawa` i T4.2 trwa ponad 10 minut zamiast ok. 2 s. Poziom 7 (512 bloków) czyta całą tabelę `Zamowienie` i daje poprawny szacunek. Poziomy od 7 do 10 dają ten sam plan, a poziom 11 psuje plan T2.
+
 ### Eksperyment E3: statystyki optymalizatora
 
 ```bash

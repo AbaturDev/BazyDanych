@@ -18,6 +18,7 @@ class DatabasePreparation:
 
         self.state_checker.check()
         self.index_sets.apply(index_set)
+        self.configure_optimizer()
         self.lock_optimizer_stats()
 
         self.buffer_flusher.flush()
@@ -25,6 +26,23 @@ class DatabasePreparation:
 
     def label(self, index_set):
         return index_set + "+stat" if self.gather_statistics else index_set
+
+    def configure_optimizer(self):
+        import oracledb
+        level = self.config.optimizer_dynamic_sampling
+        connection = oracledb.connect(user="system", password=self.config.admin_password,
+                                      dsn=self.config.dsn)
+        try:
+            cursor = connection.cursor()
+            cursor.execute(f"ALTER SYSTEM SET optimizer_dynamic_sampling = {level}")
+            cursor.execute("SELECT value FROM v$parameter WHERE name = 'optimizer_dynamic_sampling'")
+            current = int(cursor.fetchone()[0])
+            cursor.close()
+        finally:
+            connection.close()
+        if current != level:
+            raise RuntimeError(f"optimizer_dynamic_sampling = {current}, expected {level}")
+        print(f"  optimizer_dynamic_sampling = {current}")
 
     def lock_optimizer_stats(self):
         import time
