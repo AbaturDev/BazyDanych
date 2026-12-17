@@ -156,7 +156,7 @@ Uruchomienie:
 
 ## Faza 8: zestawy indeksów
 
-Przed każdym pomiarem (opcje 1–3) aplikacja pyta o zestaw indeksów: `bez` albo plik z `db/scripts/indeksy/` (`bazowy`, `e1_*`, `e2_*`). Plik zawiera tylko instrukcje `CREATE INDEX` zakończone średnikiem.
+Przed każdym pomiarem (opcje 1–3) aplikacja pyta o zestaw indeksów: `bez` albo plik z `db/scripts/indeksy/` (`bazowy`, `e1_pokrywajacy`, `e2_a_btree_lekid`, `e2_b_bitmapa_lekid`, `e3_bitmapa_zlaczeniowa`). Plik zawiera tylko instrukcje `CREATE [BITMAP] INDEX` zakończone średnikiem.
 
 W `prepare()` indeksy powstają po kontroli stanu, a przed blokadą statystyk i opróżnieniem buforów, więc czas ich tworzenia nie wlicza się do pomiaru. Potem aplikacja porównuje `USER_INDEXES` (bez indeksów kluczy głównych i `UNIQUE`) z indeksami z pliku. Przy niezgodności przerywa pomiar.
 
@@ -174,7 +174,9 @@ Po utworzeniu indeksów `prepare()` ustawia `ALTER SYSTEM SET optimizer_dynamic_
 
 Powód: tabele nie mają statystyk, a domyślny poziom 2 próbkuje tylko 64 bloki. W T4.2 próbka nie trafia w 21 zamówień wstawionych przez T4.1 (szacunek 1 zamiast 21). Przy indeksie na `PozycjaZamowienia(LekID…)` optymalizator wybiera wtedy wpychanie predykatu do widoku `ostatnia_dostawa` i T4.2 trwa ponad 10 minut zamiast ok. 2 s. Poziom 7 (512 bloków) czyta całą tabelę `Zamowienie` i daje poprawny szacunek. Poziomy od 7 do 10 dają ten sam plan, a poziom 11 psuje plan T2.
 
-### Eksperyment E3: statystyki optymalizatora
+### Eksperyment E4: statystyki optymalizatora
+
+E4 nie ma pliku zestawu: to flaga uruchamiana z zestawami `bez` i `bazowy`.
 
 ```bash
 .venv/bin/python -m app.main --statystyki
