@@ -153,3 +153,25 @@ Uruchomienie:
   - Aplikacja odtwarza bazę przed każdym przebiegiem, więc data jest zawsze ustawiona.
   - Istniejąca baza poza aplikacją: raz uruchomić `docker exec -i apteka-db sqlplus -L -s / as sysdba < db/init/03_fixed_date.sql`. Ustawienie przetrwa restart kontenera.
   - Sprawdzenie: `SELECT SYSDATE FROM dual` musi zwrócić 21.11.2026.
+
+## Faza 8: zestawy indeksów
+
+Przed każdym pomiarem (opcje 1–3) aplikacja pyta o zestaw indeksów: `bez` albo plik z `db/scripts/indeksy/` (`bazowy`, `e1_*`, `e2_*`). Plik zawiera tylko instrukcje `CREATE INDEX` zakończone średnikiem.
+
+W `prepare()` indeksy powstają po kontroli stanu, a przed blokadą statystyk i opróżnieniem buforów, więc czas ich tworzenia nie wlicza się do pomiaru. Potem aplikacja porównuje `USER_INDEXES` (bez indeksów kluczy głównych i `UNIQUE`) z indeksami z pliku. Przy niezgodności przerywa pomiar.
+
+`pomiary.csv` ma kolumny `zestaw` i `koszt` (`Cost` z wiersza 0 planu tego samego kursora co `plan_hash`). Serie sprzed fazy 8 mają `zestaw = bez` i pusty koszt. `app.statistics_report` bierze domyślnie najnowszą serię każdego zestawu i dodaje tabele porównawcze czasów, kosztów i liczby planów. Można też podać serie jawnie:
+
+```bash
+.venv/bin/python -m app.statistics_report 2026-11-29_17-47-57 <seria_bazowa>
+```
+
+Opcja 3 zapisuje szczegółowe plany do `db/scripts/plany/wyniki/plany_<zestaw>.txt`.
+
+### Eksperyment E3: statystyki optymalizatora
+
+```bash
+.venv/bin/python -m app.main --statystyki
+```
+
+Z flagą `--statystyki` `prepare()` po utworzeniu indeksów zbiera statystyki schematu (`DBMS_STATS.GATHER_SCHEMA_STATS('APTEKA')` z domyślnymi parametrami) i dopiero potem je blokuje. Porównujemy to z pomiarami bez statystyk, w których optymalizator korzysta z próbkowania dynamicznego. W CSV zestaw zapisuje się jako `<zestaw>+stat`, np. `bazowy+stat`. Bez flagi aplikacja działa jak wcześniej: tabele nie mają statystyk.

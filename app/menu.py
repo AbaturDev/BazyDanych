@@ -30,6 +30,20 @@ class Menu:
                 return answer
             print("No such transaction.")
 
+    def ask_index_set(self, names):
+        print()
+        for number, name in enumerate(names):
+            print(f" {number}. {name}")
+        while True:
+            answer = input("Index set [0]: ").strip()
+            if answer == "":
+                return names[0]
+            if answer.isdigit() and int(answer) < len(names):
+                return names[int(answer)]
+            if answer in names:
+                return answer
+            print("No such index set.")
+
     def ask_repetitions(self):
         while True:
             answer = input("Number of runs [1]: ").strip()

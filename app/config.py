@@ -11,6 +11,7 @@ class Config:
         self.dsn = "127.0.0.1:1521/FREEPDB1"
         self.container_name = "apteka-db"
         self.workload_folder = os.path.join("db", "scripts", "workload")
+        self.index_sets_folder = os.path.join("db", "scripts", "indeksy")
         self.results_file = os.path.join("app", "wyniki", "pomiary.csv")
         self.reference_state_file = os.path.join("app", "wyniki", "stan_wzorcowy.json")
         self.report_file = os.path.join("app", "wyniki", "raport.md")
