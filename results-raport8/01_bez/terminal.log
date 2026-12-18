@@ -1,0 +1,204 @@
+
+==============================
+ Workload benchmark T1-T6
+==============================
+ 1. Run one transaction
+ 2. Run whole workload (T1-T6)
+ 3. Collect execution plans (T1-T6)
+ 0. Exit
+Choose option: 
+ 0. bez
+ 1. bazowy
+ 2. e1_pokrywajacy
+ 3. e2_a_btree_lekid
+ 4. e2_b_bitmapa_lekid
+ 5. e3_bitmapa_zlaczeniowa
+Index set [0]: Number of runs [1]: 
+Series 2026-12-17_23-48-14, index set bez
+
+=== Run 1/5 ===
+  docker compose down -v (removing database and data)...
+  docker compose up -d (creating database, loading data)...
+  database ready after 33 s
+  database state matches reference
+  index set bez: 0 extra indexes, as expected
+  optimizer_dynamic_sampling = 7
+  buffers flushed (checkpoint, buffer cache, shared pool)
+  OS file cache dropped
+T1
+  T1             143398.1 ms   rows: 72   plan: 3439138284   cost: 61236643
+  T1 total: 143398.1 ms
+T2
+  T2               1929.5 ms   rows: 70   plan: 3935953662   cost: 18056
+  T2 total: 1929.5 ms
+T3
+  T3               1665.7 ms   rows: 725   plan: 1498998311   cost: 125703
+  T3 total: 1665.7 ms
+T4
+  T4.1             1524.5 ms   rows: 21   plan: 3807460534   cost: 9283
+  T4.2             1694.3 ms   rows: 35   plan: 2192656197   cost: 9596
+  T4.3               46.5 ms   rows: 21   plan: 1941271978   cost: 687
+  T4 ROLLBACK         1.6 ms   (not counted)
+  T4 total: 3265.4 ms
+T5
+  T5                995.3 ms   rows: 797   plan: 1999981937   cost: 6624
+  T5 ROLLBACK         3.7 ms   (not counted)
+  T5 total: 995.3 ms
+T6
+  T6              39708.4 ms   rows: 2760   plan: 692668954   cost: 12717
+  T6 ROLLBACK        19.2 ms   (not counted)
+  T6 total: 39708.4 ms
+Run 1 total: 190962.4 ms
+
+=== Run 2/5 ===
+  docker compose down -v (removing database and data)...
+  docker compose up -d (creating database, loading data)...
+  database ready after 34 s
+  database state matches reference
+  index set bez: 0 extra indexes, as expected
+  optimizer_dynamic_sampling = 7
+  buffers flushed (checkpoint, buffer cache, shared pool)
+  OS file cache dropped
+T1
+  T1             142165.5 ms   rows: 72   plan: 3439138284   cost: 61236643
+  T1 total: 142165.5 ms
+T2
+  T2               2020.1 ms   rows: 70   plan: 3935953662   cost: 18056
+  T2 total: 2020.1 ms
+T3
+  T3               1555.4 ms   rows: 725   plan: 1498998311   cost: 125703
+  T3 total: 1555.4 ms
+T4
+  T4.1             1309.8 ms   rows: 21   plan: 3807460534   cost: 9283
+  T4.2             1628.7 ms   rows: 35   plan: 2192656197   cost: 9596
+  T4.3               56.9 ms   rows: 21   plan: 1941271978   cost: 687
+  T4 ROLLBACK         1.5 ms   (not counted)
+  T4 total: 2995.4 ms
+T5
+  T5               1243.0 ms   rows: 797   plan: 1999981937   cost: 6624
+  T5 ROLLBACK         3.5 ms   (not counted)
+  T5 total: 1243.0 ms
+T6
+  T6              40163.5 ms   rows: 2760   plan: 692668954   cost: 12717
+  T6 ROLLBACK        14.5 ms   (not counted)
+  T6 total: 40163.5 ms
+Run 2 total: 190142.9 ms
+
+=== Run 3/5 ===
+  docker compose down -v (removing database and data)...
+  docker compose up -d (creating database, loading data)...
+  database ready after 34 s
+  database state matches reference
+  index set bez: 0 extra indexes, as expected
+  optimizer_dynamic_sampling = 7
+  buffers flushed (checkpoint, buffer cache, shared pool)
+  OS file cache dropped
+T1
+  T1             143061.6 ms   rows: 72   plan: 2948938081   cost: 47516719
+  T1 total: 143061.6 ms
+T2
+  T2               2003.9 ms   rows: 70   plan: 3935953662   cost: 18031
+  T2 total: 2003.9 ms
+T3
+  T3               1519.0 ms   rows: 725   plan: 1498998311   cost: 125768
+  T3 total: 1519.0 ms
+T4
+  T4.1             1333.7 ms   rows: 21   plan: 3807460534   cost: 9270
+  T4.2             1604.9 ms   rows: 35   plan: 2192656197   cost: 9583
+  T4.3               43.8 ms   rows: 21   plan: 1941271978   cost: 687
+  T4 ROLLBACK         1.1 ms   (not counted)
+  T4 total: 2982.4 ms
+T5
+  T5                988.4 ms   rows: 797   plan: 1999981937   cost: 6611
+  T5 ROLLBACK         3.7 ms   (not counted)
+  T5 total: 988.4 ms
+T6
+  T6              39766.8 ms   rows: 2760   plan: 692668954   cost: 12710
+  T6 ROLLBACK        15.5 ms   (not counted)
+  T6 total: 39766.8 ms
+Run 3 total: 190322.1 ms
+
+=== Run 4/5 ===
+  docker compose down -v (removing database and data)...
+  docker compose up -d (creating database, loading data)...
+  database ready after 34 s
+  database state matches reference
+  index set bez: 0 extra indexes, as expected
+  optimizer_dynamic_sampling = 7
+  buffers flushed (checkpoint, buffer cache, shared pool)
+  OS file cache dropped
+T1
+  T1             140588.3 ms   rows: 72   plan: 3439138284   cost: 61548251
+  T1 total: 140588.3 ms
+T2
+  T2               2010.9 ms   rows: 70   plan: 3935953662   cost: 18076
+  T2 total: 2010.9 ms
+T3
+  T3               1500.1 ms   rows: 725   plan: 1498998311   cost: 125861
+  T3 total: 1500.1 ms
+T4
+  T4.1             1356.0 ms   rows: 21   plan: 3807460534   cost: 9282
+  T4.2             1681.0 ms   rows: 35   plan: 2192656197   cost: 9595
+  T4.3               44.4 ms   rows: 21   plan: 1941271978   cost: 687
+  T4 ROLLBACK         1.3 ms   (not counted)
+  T4 total: 3081.4 ms
+T5
+  T5               1004.1 ms   rows: 797   plan: 1999981937   cost: 6623
+  T5 ROLLBACK         3.3 ms   (not counted)
+  T5 total: 1004.1 ms
+T6
+  T6              40068.4 ms   rows: 2760   plan: 692668954   cost: 12719
+  T6 ROLLBACK        23.6 ms   (not counted)
+  T6 total: 40068.4 ms
+Run 4 total: 188253.1 ms
+
+=== Run 5/5 ===
+  docker compose down -v (removing database and data)...
+  docker compose up -d (creating database, loading data)...
+  database ready after 34 s
+  database state matches reference
+  index set bez: 0 extra indexes, as expected
+  optimizer_dynamic_sampling = 7
+  buffers flushed (checkpoint, buffer cache, shared pool)
+  OS file cache dropped
+T1
+  T1             142469.1 ms   rows: 72   plan: 2948938081   cost: 40522569
+  T1 total: 142469.1 ms
+T2
+  T2               1984.0 ms   rows: 70   plan: 3935953662   cost: 18054
+  T2 total: 1984.0 ms
+T3
+  T3               1559.9 ms   rows: 725   plan: 1498998311   cost: 124456
+  T3 total: 1559.9 ms
+T4
+  T4.1             1287.4 ms   rows: 21   plan: 3807460534   cost: 9276
+  T4.2             1604.5 ms   rows: 35   plan: 2192656197   cost: 9588
+  T4.3               46.4 ms   rows: 21   plan: 1941271978   cost: 687
+  T4 ROLLBACK         1.4 ms   (not counted)
+  T4 total: 2938.3 ms
+T5
+  T5                976.4 ms   rows: 797   plan: 1999981937   cost: 6620
+  T5 ROLLBACK         5.4 ms   (not counted)
+  T5 total: 976.4 ms
+T6
+  T6              39503.2 ms   rows: 2760   plan: 692668954   cost: 12715
+  T6 ROLLBACK        15.7 ms   (not counted)
+  T6 total: 39503.2 ms
+Run 5 total: 189430.9 ms
+
+Summary:
+  run 1:   190962.4 ms
+  run 2:   190142.9 ms
+  run 3:   190322.1 ms
+  run 4:   188253.1 ms
+  run 5:   189430.9 ms
+Results saved to app/wyniki/pomiary.csv
+
+==============================
+ Workload benchmark T1-T6
+==============================
+ 1. Run one transaction
+ 2. Run whole workload (T1-T6)
+ 3. Collect execution plans (T1-T6)
+ 0. Exit
+Choose option: 

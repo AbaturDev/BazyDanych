@@ -1,0 +1,219 @@
+
+==============================
+ Workload benchmark T1-T6
+==============================
+ 1. Run one transaction
+ 2. Run whole workload (T1-T6)
+ 3. Collect execution plans (T1-T6)
+ 0. Exit
+Choose option: 
+ 0. bez
+ 1. bazowy
+ 2. e1_pokrywajacy
+ 3. e2_a_btree_lekid
+ 4. e2_b_bitmapa_lekid
+ 5. e3_bitmapa_zlaczeniowa
+Index set [0]: Number of runs [1]: 
+Series 2026-12-18_00-08-16, index set bazowy
+
+=== Run 1/5 ===
+  docker compose down -v (removing database and data)...
+  docker compose up -d (creating database, loading data)...
+  database ready after 35 s
+  database state matches reference
+  created ix_pz_lek_data (0.1 s)
+  created ix_ps_lek_sprz_ilosc (0.5 s)
+  created ix_pz_nr_kodu (0.1 s)
+  index set bazowy: 3 extra indexes, as expected
+  optimizer_dynamic_sampling = 7
+  buffers flushed (checkpoint, buffer cache, shared pool)
+  OS file cache dropped
+T1
+  T1              18317.7 ms   rows: 72   plan: 3887944024   cost: 1586151
+  T1 total: 18317.7 ms
+T2
+  T2               2009.4 ms   rows: 70   plan: 3935953662   cost: 18056
+  T2 total: 2009.4 ms
+T3
+  T3               1633.0 ms   rows: 725   plan: 1498998311   cost: 125703
+  T3 total: 1633.0 ms
+T4
+  T4.1             1848.4 ms   rows: 21   plan: 2664479543   cost: 174795
+  T4.2             1743.7 ms   rows: 35   plan: 4283969104   cost: 4353
+  T4.3               45.4 ms   rows: 21   plan: 1941271978   cost: 687
+  T4 ROLLBACK         1.2 ms   (not counted)
+  T4 total: 3637.4 ms
+T5
+  T5                550.8 ms   rows: 797   plan: 2547067652   cost: 5803
+  T5 ROLLBACK         4.2 ms   (not counted)
+  T5 total: 550.8 ms
+T6
+  T6               9602.4 ms   rows: 2760   plan: 2858629170   cost: 8393
+  T6 ROLLBACK        28.8 ms   (not counted)
+  T6 total: 9602.4 ms
+Run 1 total: 35750.8 ms
+
+=== Run 2/5 ===
+  docker compose down -v (removing database and data)...
+  docker compose up -d (creating database, loading data)...
+  database ready after 29 s
+  database state matches reference
+  created ix_pz_lek_data (0.1 s)
+  created ix_ps_lek_sprz_ilosc (0.6 s)
+  created ix_pz_nr_kodu (0.1 s)
+  index set bazowy: 3 extra indexes, as expected
+  optimizer_dynamic_sampling = 7
+  buffers flushed (checkpoint, buffer cache, shared pool)
+  OS file cache dropped
+T1
+  T1              18110.4 ms   rows: 72   plan: 3887944024   cost: 1594167
+  T1 total: 18110.4 ms
+T2
+  T2               2063.3 ms   rows: 70   plan: 3935953662   cost: 18076
+  T2 total: 2063.3 ms
+T3
+  T3               1514.2 ms   rows: 725   plan: 1498998311   cost: 125861
+  T3 total: 1514.2 ms
+T4
+  T4.1             1830.1 ms   rows: 21   plan: 2664479543   cost: 174795
+  T4.2             1903.6 ms   rows: 35   plan: 4283969104   cost: 4353
+  T4.3               57.7 ms   rows: 21   plan: 1941271978   cost: 687
+  T4 ROLLBACK         1.2 ms   (not counted)
+  T4 total: 3791.4 ms
+T5
+  T5                590.7 ms   rows: 797   plan: 2547067652   cost: 5802
+  T5 ROLLBACK         3.0 ms   (not counted)
+  T5 total: 590.7 ms
+T6
+  T6               9737.1 ms   rows: 2760   plan: 2858629170   cost: 8395
+  T6 ROLLBACK        24.3 ms   (not counted)
+  T6 total: 9737.1 ms
+Run 2 total: 35807.0 ms
+
+=== Run 3/5 ===
+  docker compose down -v (removing database and data)...
+  docker compose up -d (creating database, loading data)...
+  database ready after 35 s
+  database state matches reference
+  created ix_pz_lek_data (0.1 s)
+  created ix_ps_lek_sprz_ilosc (0.5 s)
+  created ix_pz_nr_kodu (0.1 s)
+  index set bazowy: 3 extra indexes, as expected
+  optimizer_dynamic_sampling = 7
+  buffers flushed (checkpoint, buffer cache, shared pool)
+  OS file cache dropped
+T1
+  T1              18727.8 ms   rows: 72   plan: 3887944024   cost: 1594167
+  T1 total: 18727.8 ms
+T2
+  T2               2064.5 ms   rows: 70   plan: 3935953662   cost: 18076
+  T2 total: 2064.5 ms
+T3
+  T3               1595.6 ms   rows: 725   plan: 1498998311   cost: 125861
+  T3 total: 1595.6 ms
+T4
+  T4.1             1831.9 ms   rows: 21   plan: 2664479543   cost: 174795
+  T4.2             1770.5 ms   rows: 35   plan: 4283969104   cost: 4353
+  T4.3               45.0 ms   rows: 21   plan: 1941271978   cost: 687
+  T4 ROLLBACK         3.3 ms   (not counted)
+  T4 total: 3647.5 ms
+T5
+  T5                590.6 ms   rows: 797   plan: 2547067652   cost: 5802
+  T5 ROLLBACK         5.8 ms   (not counted)
+  T5 total: 590.6 ms
+T6
+  T6               9796.7 ms   rows: 2760   plan: 2858629170   cost: 8395
+  T6 ROLLBACK        34.0 ms   (not counted)
+  T6 total: 9796.7 ms
+Run 3 total: 36422.6 ms
+
+=== Run 4/5 ===
+  docker compose down -v (removing database and data)...
+  docker compose up -d (creating database, loading data)...
+  database ready after 34 s
+  database state matches reference
+  created ix_pz_lek_data (0.1 s)
+  created ix_ps_lek_sprz_ilosc (0.5 s)
+  created ix_pz_nr_kodu (0.1 s)
+  index set bazowy: 3 extra indexes, as expected
+  optimizer_dynamic_sampling = 7
+  buffers flushed (checkpoint, buffer cache, shared pool)
+  OS file cache dropped
+T1
+  T1              19921.1 ms   rows: 72   plan: 4101098512   cost: 1049444
+  T1 total: 19921.1 ms
+T2
+  T2               2111.8 ms   rows: 70   plan: 3935953662   cost: 18071
+  T2 total: 2111.8 ms
+T3
+  T3               1645.3 ms   rows: 725   plan: 1498998311   cost: 125858
+  T3 total: 1645.3 ms
+T4
+  T4.1             1805.2 ms   rows: 21   plan: 2664479543   cost: 171307
+  T4.2             1695.7 ms   rows: 35   plan: 4283969104   cost: 4340
+  T4.3               44.3 ms   rows: 21   plan: 1941271978   cost: 687
+  T4 ROLLBACK         1.3 ms   (not counted)
+  T4 total: 3545.3 ms
+T5
+  T5                536.1 ms   rows: 797   plan: 2547067652   cost: 5799
+  T5 ROLLBACK         3.2 ms   (not counted)
+  T5 total: 536.1 ms
+T6
+  T6               9725.8 ms   rows: 2760   plan: 2858629170   cost: 8390
+  T6 ROLLBACK        26.0 ms   (not counted)
+  T6 total: 9725.8 ms
+Run 4 total: 37485.4 ms
+
+=== Run 5/5 ===
+  docker compose down -v (removing database and data)...
+  docker compose up -d (creating database, loading data)...
+  database ready after 34 s
+  database state matches reference
+  created ix_pz_lek_data (0.1 s)
+  created ix_ps_lek_sprz_ilosc (0.5 s)
+  created ix_pz_nr_kodu (0.1 s)
+  index set bazowy: 3 extra indexes, as expected
+  optimizer_dynamic_sampling = 7
+  buffers flushed (checkpoint, buffer cache, shared pool)
+  OS file cache dropped
+T1
+  T1              18782.9 ms   rows: 72   plan: 3887944024   cost: 1594167
+  T1 total: 18782.9 ms
+T2
+  T2               1985.2 ms   rows: 70   plan: 3935953662   cost: 18076
+  T2 total: 1985.2 ms
+T3
+  T3               1837.6 ms   rows: 725   plan: 1498998311   cost: 125861
+  T3 total: 1837.6 ms
+T4
+  T4.1             2012.0 ms   rows: 21   plan: 2664479543   cost: 174795
+  T4.2             1765.8 ms   rows: 35   plan: 4283969104   cost: 4353
+  T4.3               44.9 ms   rows: 21   plan: 1941271978   cost: 687
+  T4 ROLLBACK         1.4 ms   (not counted)
+  T4 total: 3822.7 ms
+T5
+  T5                590.4 ms   rows: 797   plan: 2547067652   cost: 5802
+  T5 ROLLBACK         3.4 ms   (not counted)
+  T5 total: 590.4 ms
+T6
+  T6               9936.0 ms   rows: 2760   plan: 2858629170   cost: 8395
+  T6 ROLLBACK        25.9 ms   (not counted)
+  T6 total: 9936.0 ms
+Run 5 total: 36954.7 ms
+
+Summary:
+  run 1:    35750.8 ms
+  run 2:    35807.0 ms
+  run 3:    36422.6 ms
+  run 4:    37485.4 ms
+  run 5:    36954.7 ms
+Results saved to app/wyniki/pomiary.csv
+
+==============================
+ Workload benchmark T1-T6
+==============================
+ 1. Run one transaction
+ 2. Run whole workload (T1-T6)
+ 3. Collect execution plans (T1-T6)
+ 0. Exit
+Choose option: 

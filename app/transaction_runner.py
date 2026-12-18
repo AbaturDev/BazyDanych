@@ -2,11 +2,12 @@ import time
 
 
 class StatementResult:
-    def __init__(self, statement, elapsed_ms, rows, plan_hash=None):
+    def __init__(self, statement, elapsed_ms, rows, plan_hash=None, cost=None):
         self.statement = statement
         self.elapsed_ms = elapsed_ms
         self.rows = rows
         self.plan_hash = plan_hash
+        self.cost = cost
 
 
 class TransactionRunner:
@@ -34,11 +35,13 @@ class TransactionRunner:
                 continue
 
             plan_hash = None
+            cost = None
             if self.plan_collector is not None:
-                plan_hash = self.plan_collector.collect(statement)
+                plan_hash, cost = self.plan_collector.collect(statement)
 
-            results.append(StatementResult(statement, elapsed_ms, rows, plan_hash))
-            print(f"  {statement.name:<12} {elapsed_ms:10.1f} ms   rows: {rows}   plan: {plan_hash}")
+            results.append(StatementResult(statement, elapsed_ms, rows, plan_hash, cost))
+            print(f"  {statement.name:<12} {elapsed_ms:10.1f} ms   rows: {rows}   "
+                  f"plan: {plan_hash}   cost: {cost}")
 
         cursor.close()
         return results

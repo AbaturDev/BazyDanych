@@ -28,9 +28,15 @@ class PlanCollector:
             row = cursor.fetchone()
             if row is None:
                 print(f"  {statement.name}: cursor {sql_id} not found in V$SQL")
-                return None
+                return None, None
             child_number = row[0]
             plan_hash = row[1]
+
+            cursor.execute("""SELECT cost FROM v$sql_plan
+                              WHERE  sql_id = :sql_id AND child_number = :child AND id = 0""",
+                           sql_id=sql_id, child=child_number)
+            cost_row = cursor.fetchone()
+            cost = cost_row[0] if cost_row else None
 
             cursor.execute("""SELECT plan_table_output
                               FROM TABLE(DBMS_XPLAN.DISPLAY_CURSOR(:sql_id, :child, 'TYPICAL +OUTLINE'))""",
@@ -39,9 +45,9 @@ class PlanCollector:
             for row in cursor.fetchall():
                 plan_lines.append(row[0] or "")
 
-            self.append_plan(statement.name, sql_id, child_number, plan_hash, plan_lines)
+            self.append_plan(statement.name, sql_id, child_number, plan_hash, cost, plan_lines)
             cursor.close()
-            return plan_hash
+            return plan_hash, cost
         finally:
             connection.close()
 
@@ -51,11 +57,11 @@ class PlanCollector:
                        sql_id=sql_id, sql_text=sql_text)
         return sql_id.getvalue()
 
-    def append_plan(self, statement_name, sql_id, child_number, plan_hash, plan_lines):
+    def append_plan(self, statement_name, sql_id, child_number, plan_hash, cost, plan_lines):
         with open(self.plans_file, "a", encoding="utf-8") as file:
             file.write("#" * 70 + "\n")
             file.write(f"{statement_name} - run {self.run_number} - sql_id {sql_id}, "
-                       f"child {child_number}, plan_hash {plan_hash}\n")
+                       f"child {child_number}, plan_hash {plan_hash}, cost {cost}\n")
             file.write("#" * 70 + "\n")
             for line in plan_lines:
                 file.write(line + "\n")
