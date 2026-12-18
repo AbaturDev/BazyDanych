@@ -13,7 +13,7 @@ from app.index_sets import IndexSets
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--statystyki", action="store_true",
-                        help="gather optimizer statistics before every run (experiment E3)")
+                        help="gather optimizer statistics before every run")
     args = parser.parse_args()
 
     config = Config()
